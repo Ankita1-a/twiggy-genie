@@ -31,6 +31,47 @@ This creates a fresh user with that profile and returns `{"token": "..."}`. Send
 Signed-up users create their own tokens in the web app, under **Connect an assistant**. An assistant's
 token can order, but it cannot change the profile, so it cannot switch off an allergy.
 
+## Test logins
+
+- **Graders and scripts:** `POST /api/eval/token` (above) creates a fresh user with any profile and
+  returns a bearer token. No password needed.
+- **Web app:** open the live link and choose **Create account**. Signing up takes a minute and gives
+  you your own cart and orders.
+- **Live demo of the guardrails:** with a token for `{"diet": "veg", "allergens": ["peanut"], "city": "Bengaluru"}`, call `add_to_cart` with `D0156` (Peanut Chikki). It is refused with `ALLERGEN_BLOCKED`.
+
+## Feature status
+
+| Requirement | Status |
+|---|---|
+| M1 Auth and profile | Done: signup, login, profile with address, diet, allergens and budget |
+| M2 Commerce API | Done: filters, ETA, menus, carts, order lifecycle simulator, closed restaurants blocked |
+| M3 MCP server | Done: 9 tools at `/mcp`, typed schemas, per-user bearer tokens, confirmation id |
+| M4 Genie agent | Done: multi-turn edits, one clarifying question, preview and "yes" before ordering |
+| M5 Guardrails in code | Done: allergens, diet, ₹2,000 second confirmation, injected text never shown |
+| M6 Evals | Done: all 40 intents, results below |
+| G1 Streaming and tool trace | Done |
+| G2 Preference memory | Done: "your usual" from past orders |
+| G3 Live order tracking | Done: server-sent events |
+| Bonus | Voice (browser speech, Chrome, Edge, Safari), Hinglish and Hindi, group orders by link, time-of-day suggestions |
+| Not done | ChatGPT connector: ChatGPT supports only OAuth or no auth for custom MCP servers, not bearer tokens |
+
+Known gaps: Genie sometimes replies in Hinglish to an English message. Voice has not been tested on
+every browser.
+
+## AI usage log
+
+I built this project independently, using Claude selectively as a coding assistant.
+
+**Me:** The idea, problem definition, system design, architecture, and technical decisions were entirely mine. I configured the accounts and services (GitHub, Neon, Render, Gemini, Groq), implemented and deployed the application, ran evaluations using real models, and reviewed the results. I ensured I understood the logic and implementation before incorporating any AI-generated code.
+
+- **Claude:** I used Claude at certain stages to help write code, debug errors, explore implementation approaches, and resolve difficulties, particularly while working with Neon, Render, and deployment configurations.
+
+- **Debugging and validation:** Evaluation exposed an issue with intent 6, where Genie switched restaurants without asking the user. I addressed this by moving the guardrail from the prompt into application logic. Testing also caught a search bug where "dessert" matched an unrelated seafood restaurant ("Sweet Point 80"), which was subsequently fixed.
+
+- **Models:** Genie uses Gemini Flash-Lite and Groq on their free tiers. Prompts are designed to exclude personal information such as names, email addresses, and physical addresses.
+
+Overall, Claude assisted with coding and debugging, but the idea, system design, technical direction, implementation decisions, deployment, and validation were driven by me. I used AI assistance only where needed, after understanding the underlying concepts and proposed solutions.
+
 ## Connect an MCP client
 
 The server is at `/mcp` (Streamable HTTP). It serves clients of the 2026-07-28 protocol and older
